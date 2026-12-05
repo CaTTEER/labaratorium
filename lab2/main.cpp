@@ -12,17 +12,43 @@ Data: 28.10.2026
 #include <algorithm>
 #include <string>
 #include <sstream>
-#include <format>
+#include <cstdlib>
+#include <ctime>
 #include <windows.h>
+#include <vector>
+#include <limits>
+
+#ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
+#define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
+#endif
 
 using namespace std;
+
+template <typename T>
+static bool read_value(T &value)
+{
+    cin >> value;
+
+    if (cin.fail() || cin.peek() != '\n')
+    {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        return false;
+    }
+
+    return true;
+}
 
 static int get_rows_table()
 {
     int row;
-    cout << "Enter number of rows" << endl
+    cout << "Enter number of rows (MAX = 17)" << endl
     << "Rows = " << endl;
-    cin >> row;
+
+    if (!read_value(row))
+    {
+        return 0;
+    }
 
     return row;
 }
@@ -31,9 +57,13 @@ static int get_columns_table()
 {
     int column;
 
-    cout << "Enter number of columns" << endl
+    cout << "Enter number of columns (MAX = 17)" << endl
     << "Columns = " << endl;
-    cin >> column;
+
+    if (!read_value(column))
+    {
+        return 0;
+    }
 
     return column;
 }
@@ -80,25 +110,25 @@ static void create_multiplication_table()
 {
     cout << "Exercise 1:" << endl << endl;
 
-    constexpr int max_table_size = 17;
+    const int MAX_TABLE_SIZE = 17;
     int const row = get_rows_table();
 
-    if (row <= 0 || row > max_table_size)
+    if (row <= 0 || row > MAX_TABLE_SIZE)
     {
         cout << "Error: wrong input";
         return;
     }
 
     int const column = get_columns_table();
-    if (column <= 0 || column > max_table_size)
+    if (column <= 0 || column > MAX_TABLE_SIZE)
     {
         cout << "Error: wrong input";
         return;
     }
 
-    first_row(row);
-    horizontal_line(row);
-    vertical_line(column, row);
+    first_row(column);
+    horizontal_line(column);
+    vertical_line(row, column);
 }
 
 static long double get_number()
@@ -107,7 +137,11 @@ static long double get_number()
 
     cout << "Enter positive integer" << endl
     << "Number = " << endl;
-    cin >> number;
+
+    if (!read_value(number))
+    {
+        return 0;
+    }
 
     return number;
 }
@@ -124,11 +158,10 @@ static int get_digit_sum(unsigned long long number)
         number = (number - result) / 10;
     }
 
-    cout << endl;
     return sum_result;
 }
 
-static unsigned long long get_binary_number(unsigned long long integer_number)
+static string get_binary_number(unsigned long long integer_number)
 {
     string str_binary_number = "";
 
@@ -146,7 +179,7 @@ static unsigned long long get_binary_number(unsigned long long integer_number)
     }
     reverse(str_binary_number.begin(), str_binary_number.end());
 
-    return stoull(str_binary_number);
+    return str_binary_number;
 }
 
 static unsigned long long digit_sum_in_base(unsigned long long integer_number, int base)
@@ -168,31 +201,34 @@ static void calculate_digit_sum()
 
     long double number = get_number();
 
-    if (number <= 0 || number != floorl(number))
+    if (number <= 0 || number != floor(number))
 {
         cout << "Error: wrong input";
         return;
 }
-    auto const integer_number = static_cast<unsigned long long>(number);
+    unsigned long long const integer_number = static_cast<unsigned long long>(number);
 
-    cout << endl << "Sum of digits of " << integer_number << ":" << get_digit_sum(integer_number) << endl;
+    cout << endl << "Sum of digits of " << integer_number << ":" << endl << get_digit_sum(integer_number) << endl;
 
-    unsigned long long binary_number = get_binary_number(integer_number);
-    cout << endl << "Sum of binary digits of " <<  binary_number << ":" << get_digit_sum(binary_number) << endl;
+    string binary_number = get_binary_number(integer_number);
+    cout << endl << "Sum of binary digits of " <<  binary_number << ":" << endl << digit_sum_in_base(integer_number, 2) << endl;
 
     unsigned long long sum_octal_digit = digit_sum_in_base(integer_number,8);
-    cout << endl << "Sum of octagon digits of " << oct << integer_number << dec << ":" << endl << sum_octal_digit << endl;
+    cout << endl << "Sum of octal digits of " << oct << integer_number << dec << ":" << endl << sum_octal_digit << endl;
 
     unsigned long long sum_hex_digit = digit_sum_in_base(integer_number, 16);
-    cout << endl << "Sum of hexagon digits of " << hex << uppercase << integer_number << dec << ":" << endl << sum_hex_digit << endl;
+    cout << endl << "Sum of hexadecimal digits of " << hex << uppercase << integer_number << dec << ":" << endl << sum_hex_digit << endl;
 }
-
 
 static double get_eps()
 {
     double eps;
     cout << "Enter the precision eps (eps < 0.1):" << endl;
-    cin >> eps;
+
+    if (!read_value(eps))
+    {
+        return 0;
+    }
 
     cout << endl;
 
@@ -255,14 +291,24 @@ static void compute_series_sums()
     cout << "Sum with precision eps - S2:" << endl << taylor_series(eps) << endl;
 }
 
-static void get_limit(int &min_range, int &max_range)
+static bool get_limit(int &min_range, int &max_range)
 {
     cout << "Enter the min and max of the range of possible integers:" << endl
     << "min:" << endl;
-    cin >> min_range;
+
+    if (!read_value(min_range))
+    {
+        return false;
+    }
 
     cout << "max:" << endl;
-    cin >> max_range;
+
+    if (!read_value(max_range))
+    {
+        return false;
+    }
+
+    return true;
 }
 
 static int get_num_count()
@@ -270,7 +316,11 @@ static int get_num_count()
     int num;
 
     cout << "Enter how many numbers to generate:" << endl;
-    cin >> num;
+
+    if (!read_value(num))
+    {
+        return 0;
+    }
 
     return num;
 }
@@ -287,7 +337,12 @@ static void process_random_number()
 
     cout << "\nExercise 4:" << endl;
 
-    get_limit(min_range, max_range);
+    if (!get_limit(min_range, max_range))
+    {
+        cout << "Error: wrong input";
+        return;
+    }
+
     if (max_range < min_range)
     {
         cout << "Error: wrong input";
@@ -329,6 +384,7 @@ static void process_random_number()
     }
 
     cout << endl << "Count of negative: " << negative_count << endl;
+
     if (negative_count != 0)
     {
         cout << "Average of negative: " << negative_sum / negative_count << endl;
@@ -339,27 +395,47 @@ static void process_random_number()
     }
 }
 
-static void get_square_size(int &square_width, int &square_height)
+static bool get_square_size(int &square_width, int &square_height)
 {
     cout << "Input square size" << endl
     << "Square width: " << endl;
-    cin >> square_width;
+
+    if (!read_value(square_width))
+    {
+        return false;
+    }
 
     cout << "Square height:" << endl;
-    cin >> square_height;
+
+    if (!read_value(square_height))
+    {
+        return false;
+    }
+
+    return true;
 }
 
-static void get_board_size(int &board_width, int &board_height)
+static bool get_board_size(int &board_width, int &board_height)
 {
     cout << "Enter the board size" << endl
      << "Board width in squares:" << endl;
-    cin >> board_width;
+
+    if (!read_value(board_width))
+    {
+        return false;
+    }
 
     cout << "Board height in squares" << endl;
-    cin >> board_height;
+
+    if (!read_value(board_height))
+    {
+        return false;
+    }
+
+    return true;
 }
 
-void enableColors()
+static void enableColors()
 {
     HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD mode = 0;
@@ -381,77 +457,95 @@ static void print_checker_board()
 
     int square_width, square_height, board_width, board_height;
 
-    get_square_size(square_width, square_height);
-    if (square_width <= 1 || square_height <= 1)
+    if (!get_square_size(square_width, square_height))
     {
-        cout << "Error: Can't create a square";
+        cout << "Error: wrong input";
         return;
     }
 
-    get_board_size(board_width, board_height);
-    if (board_width <= 1 || board_height <= 1)
+    if (square_width < 1 || square_height < 1)
     {
-        cout << "Error: Can't create a board";
+        cout << "Error: can't create a square";
         return;
     }
 
-    string color = GREEN;
-
-    for (int i = 0; i < board_height; i++)
+    if (!get_board_size(board_width, board_height))
     {
-        for (int j = 0; j < square_height; j++)
+        cout << "Error: wrong input";
+        return;
+    }
+
+    if (board_width < 1 || board_height < 1)
+    {
+        cout << "Error: can't create a board";
+        return;
+    }
+
+    int x_array = square_width * board_width;
+    int y_array = square_height * board_height;
+    int x_square, y_square;
+    const int MAX_ARRAY = 120;
+
+    if (x_array > MAX_ARRAY)
+    {
+        cout << "Error: board overflow" << endl;
+        return;
+    }
+
+    vector<vector<string> > board(x_array, vector<string>(y_array));
+
+    for (int y = 0; y < y_array; y++)
+    {
+        for (int x = 0; x < x_array; x++)
         {
-            for (int k = 0; k < board_width; k++)
+            x_square = x / square_width;
+            y_square = y / square_height;
+
+            if ((x_square % 2 == 0 && y_square % 2 == 0)
+                || (x_square % 2 != 0 && y_square % 2 != 0))
             {
-                for (int l = 0; l < square_width; l++)
-                {
-                    if (color == GREEN)
-                    {
-                        cout << GREEN << "#";
-                    }
-                    else
-                    {
-                        cout << RED << "#";
-                    }
-                }
-
-                if (color == GREEN)
-                {
-                    color = RED;
-                }
-                else
-                {
-                    color = GREEN;
-                }
+                board[x][y] = GREEN + "#";
             }
-            cout << endl;
-        }
-        if (color == GREEN)
-        {
-            color = RED;
-        }
-        else
-        {
-            color = GREEN;
+            else
+            {
+                board[x][y] = RED + "#";
+            }
         }
     }
+
+    for (int y = 0; y < y_array; y++)
+    {
+        for (int x = 0; x < x_array; x++)
+        {
+            cout << board[x][y];
+        }
+        cout << endl;
+    }
+
     cout << CLEAR;
 }
 
 int main()
 {
-    int exercise_num = 6;
-
+    int exercise_num;
     cout << "Autor: Ihar Yafimau (CZ/N 9:15)" << endl;
 
-    while (exercise_num != 0)
+    while (true)
     {
         cout << "\n\nMENU" << endl << "Please enter number of exercise - 1, 2, 3, 4, 5 or Exit - 0" << endl
         << "Number of exercise: " << endl;
-        cin >> exercise_num;
+
+        if (!read_value(exercise_num))
+        {
+            cout << "Error: wrong input" << endl;
+            continue;
+        }
 
         switch (exercise_num)
         {
+            case 0:
+                return 0;
+
             case 1:
                 create_multiplication_table();
                 break;
@@ -471,7 +565,12 @@ int main()
             case 5:
                 print_checker_board();
                 break;
+
+            default:
+                cout << "Error: wrong input" << endl;
+                break;
         }
     }
+
     return 0;
 }

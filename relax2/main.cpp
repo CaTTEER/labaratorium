@@ -71,17 +71,20 @@ class Player
     string name;
     int hp;
     int power;
+    int experience;
 
-    Player() : name("Hero"), hp(0), power(0){}
+    Player() : name("Hero"), hp(0), power(0), experience(0) {}
 
-    Player (string name, int hp, int power)
-    : name(name), hp(hp), power(power) {}
+    Player (string name, int hp, int power, int experience)
+    : name(name), hp(hp), power(power), experience(experience) {}
 
     void show_stats()
     {
-        cout << "Name: " << name << endl
-        << "HP: " << hp << endl
-        << "Power: " << power << endl;
+        cout << "\033[35m" << "┌─────────────┐" << "\033[0m" << endl;
+        cout << "  Name: " << name << endl
+        << "  HP: " << hp << endl
+        << "  Power: " << power << endl;
+        cout << "\033[35m" << "└─────────────┘" << "\033[0m" << endl;
     }
 
     int attack(Enemy &enemy, Player player)
@@ -92,17 +95,13 @@ class Player
 
         if (enemy.hp > 0)
         {
-            cout << RED << enemy.name << " took " << player.power << " damage!" << CLEAR << endl << endl
+            cout << endl << RED << enemy.name << " took " << player.power << " damage!" << CLEAR << endl << endl
             << "Current " << enemy.name << " HP:" << endl;
 
             string current_hp_bar = enemy.update_health_bar(player.power);
 
-            cout << "[" << GREEN << current_hp_bar << CLEAR << "]" << " " << GREEN << enemy.hp <<  "/" << enemy.max_hp << CLEAR;
-        }
-        else
-        {
-            cout << "Enemy defeated!" << endl;
-            return 0;
+            cout << "[" << GREEN << current_hp_bar << CLEAR << "]"
+            << " " << GREEN << enemy.hp <<  "/" << enemy.max_hp << CLEAR << endl;
         }
 
         return enemy.hp;
@@ -152,6 +151,11 @@ Enemy enemy_choice()
 
 int main()
 {
+    const string YELLOW  = "\033[33m";
+    const string MAGENTA = "\033[35m";
+    const string CLEAR = "\033[0m";
+    const string BLUE = "\033[34m";
+
     enableColors();
 
     SetConsoleOutputCP(CP_UTF8);
@@ -166,7 +170,8 @@ int main()
 
     while (true)
     {
-        cout << "\nAllowed commands : stats, attack, exit" << endl;
+        cout << "Allowed commands : stats, attack, exit" << endl;
+
         cin >> choice;
 
         if (choice == "stats")
@@ -179,7 +184,11 @@ int main()
 
             if (enemy.hp <= 0)
             {
-                cout <<  "\n\nEnemy defeated!";
+                cout <<  "\n\nEnemy defeated!" << endl
+                << YELLOW << "+5 XP" << CLEAR << endl;
+
+                player.experience += 5;
+
                 break;
             }
         }

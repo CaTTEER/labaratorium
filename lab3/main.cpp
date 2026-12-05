@@ -2,7 +2,7 @@
 Autor: Ihar Yafimau
 Grupa: CZ/N 9:15
 Temat: Laboratorium 3
-Data: 16.11.2026
+Data: 22.11.2026
 */
 
 #include <stdio.h>
@@ -10,13 +10,15 @@ Data: 16.11.2026
 #include <stdlib.h>
 #include <iostream>
 #include <iomanip>
-#include <time.h>
 #include <conio.h>
+#include <string>
 
 using namespace std;
 
 #define ROZMIAR 5
 
+
+//exercise 1
 static void fill_array(float table[])
 {
     cout << "Fill the array" << endl << endl;
@@ -30,6 +32,7 @@ static void fill_array(float table[])
     cout << endl;
 }
 
+//exercise 1
 static void print_array(float table[])
 {
     cout << fixed << setprecision(1);
@@ -42,6 +45,7 @@ static void print_array(float table[])
     cout << "]" << endl;
 }
 
+//exercise 1
 static void calculate_array(float table[])
 {
     int pos_count = 0;
@@ -88,6 +92,7 @@ static void calculate_array(float table[])
     }
 }
 
+//exercise 1
 static void check_array_order(float table[])
 {
     int increasing = 0;
@@ -162,6 +167,17 @@ static void random_fill_array(float table[])
     cout << "max = " << endl;
     cin >> max;
 
+    while (min > max)
+    {
+        cout << "Error: min > max, try again" << endl;
+
+        cout << "min = " << endl;
+        cin >> min;
+
+        cout << "max = " << endl;
+        cin >> max;
+    }
+
     for (int i = 0; i < ROZMIAR; i++)
     {
         table[i] = min + (max - min) * (rand() / (double)RAND_MAX);
@@ -192,28 +208,36 @@ static void sort_array(float table[])
 //exercise 4
 static void get_letter_count()
 {
-    int table_letter[26] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    int table_letter[26] = {0};
     int index;
     int letters_amount = 0;
     string word = "";
 
     cout << "Enter letters (Esc to exit)" << endl;
 
-    for (int key = 0; key != 27; key = getch())
+    for (int key = getch(); key != 27; key = getch())
     {
+        index = -1;
+        letters_amount += 1;
+
+        cout << (char)key;
+
         if (key >= 'A' &&  key <= 'Z')
         {
             index = key - 'A';
-            word += 'A' + index;
+            word += key;
         }
-        else
+        else if (key >= 'a' && key <= 'z')
         {
             index = key - 'a';
-            word += 'a' +  index;
+            word += key;
         }
 
-        letters_amount += 1;
-        table_letter[index] += 1;
+        if (index != -1)
+        {
+
+            table_letter[index] += 1;
+        }
     }
 
     cout << "\nEntered text:" << word << endl << endl;
@@ -221,39 +245,15 @@ static void get_letter_count()
 
     for (int i = 0; i < 26; i++)
     {
-        if (table_letter[i] >= 0)
+        cout << "Letter " << char(i + 65) << " " << table_letter[i] << " ";
+
+        for (int j = 0; table_letter[i] > j ; j++)
         {
-
-            cout << "Letter " << char(i + 65) << " " << table_letter[i] << " ";
-
-            for (int j = 0; table_letter[i] > j ; j++)
-            {
-                cout << "#";
-            }
-            cout << endl;
+            cout << "#";
         }
-
+        cout << endl;
     }
 }
-//Exercise 1
-// static void process_array(float table[])
-// {
-//     int ex_num;
-//
-//
-// }
-// if (ex_num != 1)
-// {
-//     cout << "\nYou should at first fill the array!" << endl;
-//     continue;
-// }
-// static bool ex_is_true(int ex_num)
-// {
-//     if (ex_num != 0)
-//     {
-//         return false;
-//     }
-// }
 
 int main()
 {
@@ -263,7 +263,9 @@ int main()
 
     float table[ROZMIAR];
 
-    int ex_num, ex_num_one;
+    bool is_filled = false;
+
+    int ex_num;
 
     while (true)
     {
@@ -285,40 +287,71 @@ int main()
                     << "4 - Print the array" << endl
                     << "5 - Calculate the array" << endl
                     << "6 - Check array order" << endl
-                    << "0 - Exit" << endl << endl;
+                    << "0 - Back" << endl << endl;
 
                     cin >> ex_num;
 
                     switch (ex_num)
                     {
-                        cin >> ex_num;
-
                         case 1:
                             fill_array(table);
+                            is_filled = true;
                             continue;
 
                         case 2:
                             random_fill_array(table);
+                            is_filled = true;
                             continue;
 
                         case 3:
-                            sort_array(table);
-                            continue;
+                            if (is_filled)
+                            {
+                                sort_array(table);
+                            }
+                            else
+                            {
+                                cout << "Error: fill the array first" << endl;
+                            }
+                                continue;
 
                         case 4:
-                            print_array(table);
-                            continue;
+                            if (is_filled)
+                            {
+                                print_array(table);
+                            }
+                            else
+                            {
+                                cout << "Error: fill the array first" << endl;
+                            }
+                                continue;
 
                         case 5:
-                            calculate_array(table);
-                            continue;
+                            if (is_filled)
+                            {
+                                calculate_array(table);
+                            }
+                            else
+                            {
+                                cout << "Error: fill the array first" << endl;
+                            }
+                                continue;
 
                         case 6:
-                            check_array_order(table);
-                            continue;
+                            if (is_filled)
+                            {
+                                check_array_order(table);
+                            }
+                            else
+                            {
+                                cout << "Error: fill the array first" << endl;
+                            }
+                                continue;
 
                         case 0:
                             break;
+
+                        default:
+                            cout << "Error: wrong input" << endl;
                     }
                 }
                 break;
@@ -329,6 +362,9 @@ int main()
 
             case 0:
                 return 0;
+
+            default:
+                cout << "Error: wrong input" << endl;
         }
     }
 }

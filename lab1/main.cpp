@@ -1,5 +1,4 @@
-/*
-Autor: Ihar Yafimau
+/* Autor: Ihar Yafimau
 Grupa: CZ/N 9:15
 Temat: Laboratorium 1
 Data: 25.10.2026
@@ -275,7 +274,7 @@ static void create_table()
         cout << "Error: wrong input" << endl << endl;
         return;
     }
-
+ 
     double radius = min_radius;
 
     double radius_array[row_count];
