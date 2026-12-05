@@ -2,7 +2,7 @@
 Autor: Ihar Yafimau
 Grupa: CZ/N 9:15
 Temat: Laboratorium 1
-Data: 21.10.2026
+Data: 25.10.2026
 */
 
 #include <iostream>
@@ -13,7 +13,7 @@ Data: 21.10.2026
 
 using namespace std;
 
-static float get_true_delta(float const a, float const b, float const c)
+static float get_delta(float const a, float const b, float const c)
 {
     float const delta = b * b - 4 * a * c;
 
@@ -21,7 +21,7 @@ static float get_true_delta(float const a, float const b, float const c)
 
 }
 
-static float find_quadratic_roots()
+static void find_quadratic_roots()
 {
     float a, b, c, root_1, root_2;
 
@@ -32,11 +32,11 @@ static float find_quadratic_roots()
 
     if (a == 0)
     {
-        cout << "Error: Roots cannot be calculated";
-        return 0;
+        cout << "Error: Roots cannot be calculated" << endl;
+        return;
     }
 
-    float const delta = get_true_delta(a, b, c);
+    float const delta = get_delta(a, b, c);
 
     if (delta > 0)
     {
@@ -50,20 +50,18 @@ static float find_quadratic_roots()
     }
     else
     {
-        cout << "Error: No real roots";
-        return 0;
+        cout << "Error: No real roots" << endl;
+        return;
     }
 
     cout << "Roots: " << endl
     << "Root_1: " << root_1 << endl
     << "Root_2: " << root_2 << endl;
-
-    return 0;
 }
 
 static bool is_valid_date(int day, int month, int year)
 {
-     return year > 0 || month <= 12 || month >= 1 || day <= 31 || day >= 0;
+    return year > 0 && month >= 1 && month <= 12 && day >= 1 && day <= 31;
 }
 
 static void input_date(int &day, int &month, int &year)
@@ -79,17 +77,19 @@ static void input_date(int &day, int &month, int &year)
 
 static void check_date()
 {
-    int days_in_months_normal[12]{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    int days_in_months_leap[12]{31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int days_in_months_normal[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int days_in_months_leap[12] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 
     int day, month, year;
-    cout << "Exercise 2: " << endl;
+    cout << "\nExercise 2: " << endl;
 
     input_date(day, month, year);
 
+    cout << day << "/" << month << "/" << year << endl << endl;
+
     if (!is_valid_date(day, month, year))
     {
-        cout << "Error: non-existent date";
+        cout << "Error: non-existent date" << endl;
         return;
     }
 
@@ -97,7 +97,7 @@ static void check_date()
     {
         if (day <= days_in_months_leap[month-1])
         {
-            cout << day << "/" << month << "/" << year << endl << endl;
+            cout << "The date is correct" << endl;
         }
         else
         {
@@ -108,7 +108,7 @@ static void check_date()
     {
         if (day <= days_in_months_normal[month-1])
         {
-            cout << day << "/" << month << "/" << year << endl << endl;
+            cout << "The date is correct" << endl;
         }
         else
         {
@@ -183,7 +183,7 @@ static void classify_triangle()
 {
     float a, b, c;
 
-    cout << "Exercise 3: " << endl
+    cout << "\nExercise 3: " << endl
     << "Input the sides of the triangle one by one\na, b, c =" << endl;
     cin >> a >> b >> c;
 
@@ -193,7 +193,7 @@ static void classify_triangle()
     }
     else
     {
-        cout << "\nError: non-existent triangle";
+        cout << "\nError: non-existent triangle" << endl;
         return;
     }
 
@@ -243,7 +243,7 @@ static void print_properties_table(double radius_array[], double circumference_a
 {
     print_the_table_header();
 
-    for (int i{0}; i < row_count; i++)
+    for (int i = 0; i < row_count; i++)
     {
         cout << "|" << setw(4) << i + 1 << " |"
         << setw(8) << fixed << setprecision(2) << radius_array[i] << " |"
@@ -254,26 +254,26 @@ static void print_properties_table(double radius_array[], double circumference_a
     print_the_table_bottom();
 }
 
-static int create_table()
+static void create_table()
 {
-    cout << "Exercise 4: " << endl << endl;
+    cout << "\nExercise 4: " << endl;
 
     double max_radius, min_radius;
 
-    int row_count = get_row_count();
-
-    if (row_count <= 0)
-    {
-        cout << "Error: wrong input" << endl << endl;
-        return 0;
-    }
-
     get_radii(max_radius, min_radius);
+
+    int row_count = get_row_count();
 
     if (max_radius < min_radius || max_radius < 0 || min_radius < 0)
     {
         cout << "Error: wrong input" << endl << endl;
-        return 0;
+        return;
+    }
+
+    if (row_count <= 0)
+    {
+        cout << "Error: wrong input" << endl << endl;
+        return;
     }
 
     double radius = min_radius;
@@ -284,7 +284,7 @@ static int create_table()
 
     double const radius_step = (max_radius - min_radius) / (row_count - 1);
 
-    for (int i{0}; i < row_count; i++)
+    for (int i = 0; i < row_count; i++)
     {
         radius_array[i] = radius;
         circumference_array[i] = 2.0 * M_PI * radius;
@@ -294,8 +294,6 @@ static int create_table()
     }
 
     print_properties_table(radius_array, circumference_array, circle_area_array, row_count);
-
-    return 0;
 }
 
 int main()
@@ -303,9 +301,9 @@ int main()
     cout << "Autor: Ihar Yafimau (CZ/N 9:15)" << endl << endl;
 
     find_quadratic_roots();
-    //check_date();
-    //classify_triangle();
-    //create_table();
+    check_date();
+    classify_triangle();
+    create_table();
 
     return 0;
 }
